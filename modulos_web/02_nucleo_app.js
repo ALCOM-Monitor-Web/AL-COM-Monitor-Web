@@ -11,7 +11,7 @@ async function sha256Hex(txt){const b=await crypto.subtle.digest("SHA-256",new T
 function b64ToBuf(b64){const bin=atob(b64),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u}
 async function descifrarVault(v,ent,pwd){
   const km=await crypto.subtle.importKey("raw",new TextEncoder().encode(ent+":"+pwd),{name:"PBKDF2"},false,["deriveKey"]);
-  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64ToBuf(v.s),iterations:100000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
+  const key=await crypto.subtle.deriveKey({name:"PBKDF2",salt:b64ToBuf(v.s),iterations:15000,hash:"SHA-256"},km,{name:"AES-GCM",length:256},false,["decrypt"]);
   const dec=await crypto.subtle.decrypt({name:"AES-GCM",iv:b64ToBuf(v.i)},key,b64ToBuf(v.c));
   return JSON.parse(new TextDecoder().decode(dec));
 }
@@ -60,7 +60,7 @@ function abrirExpediente(idx){
   document.getElementById("modalExp").style.display="flex";
   if(ES_LOCAL){fetch("/api/detalle_pedimento?ped="+encodeURIComponent(f.pedimento)+"&traf="+encodeURIComponent(f.trafico)).then(r=>r.json()).then(d=>{
     if(!d.ok){document.getElementById("box360").innerHTML="";return}
-    const mc=(d.mercancias||[]).map(x=>'<tr><td style="padding:4px;border-bottom:1px solid #1e293b;"><a href="javascript:void(0)" onclick="navigator.clipboard&&navigator.clipboard.writeText('"+x.EDOC+"');alert('COVE e-Document: "+x.EDOC+" | Factura: "+(x.FAC||"-")+" | Incoterm: "+(x.INC||"-")+" (Copiado al portapapeles)')" style="color:#00FF00;font-weight:800;text-decoration:underline;cursor:pointer;">'+x.EDOC+'</a></td><td style="padding:4px;border-bottom:1px solid #1e293b;">'+(x.FAC||"-")+'</td><td style="padding:4px;border-bottom:1px solid #1e293b;">'+x.M605DSCMCIA+'</td><td style="padding:4px;border-bottom:1px solid #1e293b;">'+x.F605CANUMC+' '+x.C605UNIUMC+'</td><td style="padding:4px;border-bottom:1px solid #1e293b;font-weight:800;">$'+x.F605VALDOL+' USD</td></tr>').join("");
+    const mc=(d.mercancias||[]).map(x=>'<tr><td style="padding:4px;border-bottom:1px solid #1e293b;"><button type="button" onclick="copiarCove(this)" data-c="'+x.EDOC+'" data-f="'+(x.FAC||"-")+'" data-i="'+(x.INC||"-")+'" style="background:none;border:none;color:#00FF00;font-weight:800;text-decoration:underline;cursor:pointer;padding:0;">'+x.EDOC+'</button></td><td style="padding:4px;border-bottom:1px solid #1e293b;">'+(x.FAC||"-")+'</td><td style="padding:4px;border-bottom:1px solid #1e293b;">'+x.M605DSCMCIA+'</td><td style="padding:4px;border-bottom:1px solid #1e293b;">'+x.F605CANUMC+' '+x.C605UNIUMC+'</td><td style="padding:4px;border-bottom:1px solid #1e293b;font-weight:800;">$'+x.F605VALDOL+' USD</td></tr>').join("");
     const im=(d.impuestos||[]).map(x=>'<span style="background:#0f172a;border:1px solid #38bdf8;padding:3px 8px;border-radius:8px;margin-right:6px;"><b>'+x.C008CVECON+':</b> $'+x.N008IMPCON+' MXN</span>').join("");
     document.getElementById("box360").innerHTML='<h3 style="font-size:12px;color:#00E676;margin-bottom:6px;">COVE VUCEM &amp; MERCANC&Iacute;AS DECLARADAS</h3><table style="margin-bottom:8px;"><thead><tr><th>COVE e-Document</th><th>Factura</th><th>Descripci&oacute;n Mercanc&iacute;a</th><th>Cantidad</th><th>Valor USD</th></tr></thead><tbody>'+(mc||'<tr><td colspan="5">Sin mercanc&iacute;as COVE vinculadas a&uacute;n</td></tr>')+'</tbody></table><div style="margin-top:6px;">'+im+'</div>';
   })}
@@ -86,3 +86,4 @@ function guardarGestor(){fetch("/api/expediente/guardar",{method:"POST",body:JSO
 function enviarRecExp(){fetch("/api/expediente/recordatorio",{method:"POST",body:JSON.stringify({cli:document.getElementById("gCli").value,anio:document.getElementById("gAnio").value})}).then(r=>r.json()).then(d=>alert(d.ok?"Recordatorio enviado ("+d.pendientes+" pendientes)":"Sin pendientes o sin correos"))}
 function guardarM3(){fetch('/api/m3/guardar',{method:'POST',body:JSON.stringify({usuario:document.getElementById('m3Usr').value,clave:document.getElementById('m3Pwd').value,idra:document.getElementById('m3Idra').value})}).then(r=>r.json()).then(d=>{alert(d.ok?'Credenciales AM3 cifradas con DPAPI':'Error')})}
 function syncM3(){fetch('/api/m3/sync',{method:'POST'}).then(r=>r.json()).then(d=>{alert('AM3 Sincronizado: '+d.total+' operaciones AC-');cargarLocal()})}
+function copiarCove(b){const c=b.dataset.c,f=b.dataset.f,i=b.dataset.i;if(navigator.clipboard)navigator.clipboard.writeText(c);alert("COVE e-Document: "+c+" | Factura: "+f+" | Incoterm: "+i+" (Copiado)");}
