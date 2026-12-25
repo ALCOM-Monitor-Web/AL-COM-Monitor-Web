@@ -20,7 +20,7 @@ async function desbloquearPortal(){
   if(!ent||!pwd){document.getElementById("pinErr").textContent="INGRESA USUARIO/CLIENTE Y CONTRASEÑA";return}
   const vid=(await sha256Hex("VAULT|"+ent+"|"+pwd)).slice(0,24);
   cargarVault(vid,ent,pwd,ok=>{
-    if(ok){ENT_ACT=ent;PWD_ACT=pwd;sessionStorage.setItem("ALCOM_ENT",ent);sessionStorage.setItem("ALCOM_PWD",pwd);document.getElementById("lockScreen").style.display="none";document.getElementById("hdrTit").textContent="ALCOM INTERNACIONAL // "+ent;if(ES_LOCAL&&ent==="INTERNO_ALCOM")document.querySelectorAll(".loc-only").forEach(b=>b.style.display="inline-block");setInterval(()=>cargarVault(vid,ENT_ACT,PWD_ACT),20000)}
+    if(ok){ENT_ACT=ent;PWD_ACT=pwd;(document.getElementById('chkRem')&&document.getElementById('chkRem').checked?localStorage:sessionStorage).setItem("ALCOM_ENT",ent);(document.getElementById('chkRem')&&document.getElementById('chkRem').checked?localStorage:sessionStorage).setItem("ALCOM_PWD",pwd);document.getElementById("lockScreen").style.display="none";document.getElementById("hdrTit").textContent="ALCOM INTERNACIONAL // "+ent;if(ES_LOCAL&&ent==="INTERNO_ALCOM")document.querySelectorAll(".loc-only").forEach(b=>b.style.display="inline-block");setInterval(()=>cargarVault(vid,ENT_ACT,PWD_ACT),20000)}
     else{document.getElementById("pinErr").textContent="CREDENCIALES INVÁLIDAS O BÓVEDA NO SINCRONIZADA"}
   });
 }
@@ -87,3 +87,5 @@ function enviarRecExp(){fetch("/api/expediente/recordatorio",{method:"POST",body
 function guardarM3(){fetch('/api/m3/guardar',{method:'POST',body:JSON.stringify({usuario:document.getElementById('m3Usr').value,clave:document.getElementById('m3Pwd').value,idra:document.getElementById('m3Idra').value})}).then(r=>r.json()).then(d=>{alert(d.ok?'Credenciales AM3 cifradas con DPAPI':'Error')})}
 function syncM3(){fetch('/api/m3/sync',{method:'POST'}).then(r=>r.json()).then(d=>{alert('AM3 Sincronizado: '+d.total+' operaciones AC-');cargarLocal()})}
 function copiarCove(b){const c=b.dataset.c,f=b.dataset.f,i=b.dataset.i;if(navigator.clipboard)navigator.clipboard.writeText(c);alert("COVE e-Document: "+c+" | Factura: "+f+" | Incoterm: "+i+" (Copiado)");}
+function cerrarSesion(){localStorage.removeItem("alcom_u");localStorage.removeItem("alcom_p");sessionStorage.removeItem("alcom_u");sessionStorage.removeItem("alcom_p");location.reload();}
+window.addEventListener("DOMContentLoaded",()=>{const u=localStorage.getItem("alcom_u")||sessionStorage.getItem("alcom_u");if(!u&&ES_LOCAL){fetch("/api/auto_sesion").then(r=>r.json()).then(d=>{if(d.ok){document.getElementById("inpUsr").value=d.u;document.getElementById("inpPwd").value=d.p;iniciarSesion();}})}});
