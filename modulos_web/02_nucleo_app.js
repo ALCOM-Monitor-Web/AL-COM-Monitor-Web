@@ -36,7 +36,7 @@ function renderTodo(d){
   document.getElementById("kpiVerdePct").textContent=(k.pctVerde||100)+"% efectividad verde hoy";document.getElementById("kpiRojo").textContent=k.rojosTotal||0;
   document.getElementById("kpiRojoSub").textContent=(k.enRojo||0)+" adentro de rojo \u2022 "+(k.rojosSalidos||0)+" liberados hoy";
   document.getElementById("kpiProc").textContent=k.enProceso||0;document.getElementById("lblSync").textContent="B\u00d3VEDA CIFRADA: "+(d.actualizado||"--:--:--");
-  const tk=document.getElementById("tickerTexto");if(tk&&d.ticker&&tk.textContent!==d.ticker)tk.textContent=d.ticker;
+  const tk=document.getElementById("tickerTexto");if(tk){const items=(d.filas||[]).map(f=>"<span style=\"display:inline-flex;align-items:center;gap:6px;background:#0b1326;border:1px solid rgba(56,189,248,.45);border-radius:6px;padding:1px 10px;margin-right:22px;font-size:11.5px;\"><b style=\"color:#38bdf8;\">["+f.aduana+"] "+f.trafico+"</b><span>("+f.pedimento+")</span><span style=\"color:#cbd5e1;\">"+f.cliente+"</span><b style=\"color:#00E676;\">&bull; "+f.estatus+"</b></span>").join("");const bloque=items||"<span style=\"margin-right:40px;\">OPERACION MULTIADUANAS EN VIVO</span>";if(tk.dataset.raw!==bloque){tk.dataset.raw=bloque;tk.innerHTML=bloque+bloque;}}
   const nf=d.filas||[];if(JSON.stringify(nf)!==JSON.stringify(CACHE)){CACHE=nf;INDICE=0;pintarTabla(true)}
   renderFact();initExpSelector();
 }
